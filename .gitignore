@@ -1,0 +1,41 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+*.py[cod]
+
+# Node
+node_modules/
+**/node_modules/
+frontend/dist/
+
+# Backend runtime storage
+backend/storage/
+
+# SQLite
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.worker.lock
+
+# ETL generated outputs
+/ETL_processing/exports/*
+/ETL_processing/reports/*
+
+# IDE files
+.vscode/
+
+# Logs and archives
+*.log
+ETL_processing.zip
