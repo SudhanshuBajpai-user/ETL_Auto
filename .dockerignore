@@ -1,0 +1,37 @@
+# Git
+.git/
+**/.git/
+
+# Python environments
+.venv/
+**/.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+**/.pytest_cache/
+
+# Secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Backend runtime data
+backend/storage/
+
+# Frontend dependencies and build
+frontend/node_modules/
+frontend/dist/
+
+# Generated ETL artifacts
+ETL_processing/exports/
+ETL_processing/reports/
+
+# IDE files and logs
+.vscode/
+*.log
+
+# Old archive
+ETL_processing.zip

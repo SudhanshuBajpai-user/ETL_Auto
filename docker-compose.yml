@@ -1,0 +1,59 @@
+﻿services:
+  postgres:
+    image: postgres:19.0-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?DB_NAME is required}
+      POSTGRES_USER: ${DB_USER:?DB_USER is required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-55432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  backend:
+    image: etl-auto-backend:latest
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: development
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DATASET_UPLOAD_DIR: /data/storage/uploads
+      DATASET_PROCESSED_DIR: /data/storage/processed
+      DATASET_REPORTS_DIR: /data/storage/reports
+      DATASET_TEMP_EXPORTS_DIR: /data/storage/tmp_exports
+      JOBS_DB_PATH: /data/storage/jobs.db
+    volumes:
+      - app_storage:/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: etl-auto-frontend:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+  app_storage:
